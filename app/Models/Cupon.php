@@ -10,6 +10,9 @@ class Cupon extends Model
 {
     use HasFactory;
 
+    // Fuerza el nombre de tabla en español
+    protected $table = 'cupones';
+
     protected $fillable = [
         'empresa_id','titulo','slug','descripcion','precio_original','precio_descuento',
         'stock','fecha_inicio','fecha_fin','activo','terms'

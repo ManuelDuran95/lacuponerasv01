@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     public function up(): void {
-    Schema::create('cupons', function (Blueprint $table) {
+    Schema::create('cupones', function (Blueprint $table) {
         $table->id();
         $table->foreignId('empresa_id')->constrained('empresas')->cascadeOnDelete();
         $table->string('titulo');
@@ -26,7 +26,7 @@ return new class extends Migration
     });
 }
 public function down(): void {
-    Schema::dropIfExists('cupons');
+    Schema::dropIfExists('cupones');
 }
 
 };

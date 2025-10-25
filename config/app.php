@@ -99,11 +99,27 @@ return [
 
     'key' => env('APP_KEY'),
 
+    // 'providers' => [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Application Service Providers
+    |--------------------------------------------------------------------------
+    */
+
+    //     App\Providers\AppServiceProvider::class,
+    //     // App\Providers\AuthServiceProvider::class,
+    //     // App\Providers\EventServiceProvider::class,      
+    //     App\Providers\RouteServiceProvider::class,
+    // ],  
+
     'previous_keys' => [
         ...array_filter(
             explode(',', (string) env('APP_PREVIOUS_KEYS', ''))
         ),
     ],
+
+    
 
     /*
     |--------------------------------------------------------------------------
@@ -119,8 +135,9 @@ return [
     */
 
     'maintenance' => [
-        'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
+        'driver' => env('APP_MAINTENANCE_STORE', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    
 ];
