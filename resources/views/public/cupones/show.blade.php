@@ -10,12 +10,27 @@
       <span class="text-sm text-slate-500">Stock: {{ $cupon->stock }}</span>
     </div>
 
+    <!-- Comprar (Usuario o Empresa) -->
     @auth
-      @if(auth()->user()->isUsuario() || auth()->user()->isAdmin())
-      <form method="POST" action="{{ route('compras.store') }}" class="mt-6">
+      @if(auth()->user()->isUsuario() || auth()->user()->isEmpresa())
+      <form method="POST" action="{{ route('compras.store') }}">
         @csrf
         <input type="hidden" name="cupon_id" value="{{ $cupon->id }}">
         <button class="px-5 py-2 rounded bg-emerald-600 text-white">Comprar</button>
+      </form>
+      @endif
+    @else
+      <p class="mt-6 text-sm">Inicia sesión para comprar.</p>
+    @endauth
+
+    <!-- Cupones Admin Editar y Crear-->
+    @auth
+    @if(auth()->user()->isAdmin())
+      <form method="POST" action="{{ route('compras.store') }}" class="mt-6">
+        @csrf
+        <input type="hidden" name="cupon_id" value="{{ $cupon->id }}">
+        <button class="px-5 py-2 rounded bg-emerald-600 text-white">Crear</button>
+        <button class="px-5 py-2 rounded bg-emerald-600 text-white">Editar</button>
       </form>
       @endif
     @else

@@ -2,11 +2,33 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use App\Http\Controllers\PublicCuponController;
 use App\Http\Controllers\Empresa\CuponController as EmpresaCuponController;
 use App\Http\Controllers\Admin\CategoriaController as AdminCategoriaController;
 use App\Http\Controllers\CompraController;
 use App\Http\Controllers\CanjeController;
+use App\Http\Middleware\RoleMiddleware;
+
+// Rate limiters (definidos aquí para entorno Laravel 11/12 sin providers)
+RateLimiter::for('compras', function (Request $request) {
+    $userKey = optional($request->user())->id ?? $request->ip();
+    $cuponId = $request->input('cupon_id') ?? 'na';
+    return [
+        Limit::perMinute(10)->by($userKey.'|cupon:'.$cuponId),
+        Limit::perHour(30)->by($userKey),
+    ];
+});
+RateLimiter::for('canjes', function (Request $request) {
+    $userKey = optional($request->user())->id ?? $request->ip();
+    $codigo  = $request->input('codigo') ?? 'na';
+    return [
+        Limit::perMinute(6)->by($userKey.'|codigo:'.$codigo),
+        Limit::perHour(60)->by($userKey),
+    ];
+});
 
 Route::get('/', fn() => view('public.home'))->name('home');
 // Público
@@ -17,10 +39,14 @@ Route::view('/dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-// Auth (USUARIO): Compras (throttle)
-Route::middleware(['auth','role:USUARIO,ADMIN','throttle:compras'])->group(function () {
-    Route::post('/compras', [CompraController::class,'store'])->name('compras.store');
-    Route::get('/compras/{compra}', [CompraController::class,'show'])->name('compras.show');
+// Auth (USUARIO/EMPRESA): Compras
+// GET protegidos por auth+role; throttle solo para POST (crear compra)
+Route::middleware(['auth', 'role:USUARIO,EMPRESA,ADMIN'])->group(function () {
+    Route::get('/compras', [CompraController::class, 'index'])->name('compras.index');
+    Route::get('/compras/{compra}', [CompraController::class, 'show'])->name('compras.show');
+});
+Route::middleware(['auth', 'role:USUARIO,EMPRESA,ADMIN', 'throttle:compras'])->group(function () {
+    Route::post('/compras', [CompraController::class, 'store'])->name('compras.store');
 });
 
 // EMPRESA: Panel y CRUD de cupones (throttle canjes)

@@ -10,7 +10,7 @@ return new class extends Migration
     Schema::create('canjes', function (Blueprint $table) {
         $table->id();
         $table->foreignId('compra_id')->constrained('compras')->cascadeOnDelete();
-        $table->foreignId('cupon_id')->constrained('cupons')->cascadeOnDelete();
+        $table->foreignId('cupon_id')->constrained('cupones')->cascadeOnDelete();
         $table->string('codigo')->unique();
         $table->timestamp('redeemed_at')->nullable()->index();
         $table->foreignId('redeemed_by')->nullable()->constrained('users')->nullOnDelete(); // owner EMPRESA

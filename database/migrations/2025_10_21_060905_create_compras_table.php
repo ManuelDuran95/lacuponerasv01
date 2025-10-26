@@ -10,7 +10,7 @@ return new class extends Migration
     Schema::create('compras', function (Blueprint $table) {
         $table->id();
         $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-        $table->foreignId('cupon_id')->constrained('cupons')->cascadeOnDelete();
+        $table->foreignId('cupon_id')->constrained('cupones')->cascadeOnDelete();
         $table->decimal('total',10,2);
         $table->enum('status',['PENDING','PAID'])->default('PAID')->index();
         $table->string('codigo')->unique(); // código entregado al cliente
