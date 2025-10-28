@@ -12,6 +12,10 @@ use App\Http\Controllers\CompraController;
 use App\Http\Controllers\CanjeController;
 use App\Http\Middleware\RoleMiddleware;
 
+// Importar el controlador EmpresaController
+use App\Http\Controllers\EmpresaController;
+
+
 // Rate limiters (definidos aquí para entorno Laravel 11/12 sin providers)
 RateLimiter::for('compras', function (Request $request) {
     $userKey = optional($request->user())->id ?? $request->ip();
@@ -69,3 +73,25 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// ADMIN: Rutas para aprobar/rechazar empresas
+// Rutas públicas
+Route::get('/', function () {
+    return view('welcome');
+});
+
+// Rutas de autenticación (si usas Laravel Breeze/Jetstream)
+//Auth::routes();
+
+// Rutas para administradores
+Route::middleware(['auth'])->prefix('admin')->group(function () {
+    Route::get('/empresas/pendientes', [EmpresaController::class, 'pendientes'])->name('admin.empresas.pendientes');
+    Route::post('/empresas/{id}/aprobar', [EmpresaController::class, 'aprobar'])->name('admin.empresas.aprobar');
+    Route::post('/empresas/{id}/rechazar', [EmpresaController::class, 'rechazar'])->name('admin.empresas.rechazar');
+    Route::get('/empresas/{id}', [EmpresaController::class, 'show'])->name('admin.empresas.show');
+});
+
+// Ruta del dashboard principal
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware(['auth'])->name('dashboard');
